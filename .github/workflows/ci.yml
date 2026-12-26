@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --all-targets --all-features -- -D warnings
+      - run: cargo test --all
+      - name: Analyse a real repository and compare with git
+        run: |
+          cargo build --release
+          ./target/release/gitpulse analyze . --top 5
+          ./target/release/gitpulse analyze . --json > /tmp/report.json
+          ./target/release/gitpulse analyze . --out /tmp/report.html
+          ./target/release/gitpulse analyze . --out /tmp/report.md
+          test -s /tmp/report.html
+          test -s /tmp/report.md
+          python3 -c "import json,subprocess; r=json.load(open('/tmp/report.json')); g=int(subprocess.check_output(['git','rev-list','--count','--no-merges','HEAD'])); assert r['commits']==g, (r['commits'],g); print('gitpulse commits', r['commits'], '== git', g)"
+          python3 -c "import json,subprocess; r=json.load(open('/tmp/report.json')); s=[l for l in subprocess.check_output(['git','shortlog','-sn','--no-merges','HEAD'],text=True).splitlines() if l.strip()]; assert len(r['authors'])==len(s), (len(r['authors']),len(s)); print('authors agree:', len(s))"
