@@ -1,0 +1,37 @@
+release artifact check - 2026-12-27T09:33:02Z - Linux 7.3.4
+$ gitpulse --version
+gitpulse 0.1.0
+
+== a fixture repository with two authors and a mailmap
+$ gitpulse analyze fix --top 3
+# gitpulse: fix
+
+3 commits from 2026-12-27 to 2026-12-27, +3 / -0 lines, 1 files touched, 0 merge commit(s).
+
+**Bus factor: 1.** 2 author(s) contributed.
+
+## Authors
+
+| author | commits | share | +lines | -lines |
+| --- | --- | --- | --- | --- |
+| Ada | 2 | 67% | 2 | 0 |
+| Grace | 1 | 33% | 1 | 0 |
+
+## Churn hotspots
+== git's own numbers
+commits: 3
+     2	Ada
+     1	Grace
+
+== mailmap merge on a copy of this project's own state repo history
+4 commits from 2026-12-27 to 2026-12-27, +6 / -0 lines, 2 files touched, 0 merge commit(s).
+
+
+== a directory that is not a repository
+Error: /tmp is not a git repository
+
+== html and markdown output
+wrote out.html (4 commits, bus factor 2)
+wrote out.md (4 commits, bus factor 2)
+1913 out.html
+677 out.md

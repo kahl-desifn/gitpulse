@@ -17,11 +17,12 @@ Every claim in the README comes from a command run in this environment. Raw outp
 | A directory that is not a repository is refused | `/memory` here is mounted without `.git`; the binary exits with an error naming the path | `docs/evidence/real-repos.txt` |
 | `--out` refuses an unknown extension | `.md` and `.html` only | `src/main.rs` (`bail!`) |
 | `--top 0` keeps no churn rows but still counts files | fixture with two files | `tests/analyze.rs` |
+| The published Linux binary runs | downloaded `gitpulse-x86_64-unknown-linux-musl.tar.gz` from the v0.1.0 release and ran `--version`, `analyze` on a two-author fixture, `--out` to HTML and Markdown, and the not-a-repository path; `file` says `static-pie linked` | `docs/evidence/release.txt` |
 
 ## Not verified
 
-- **Windows and macOS.** CI runs on Linux only; the release workflow builds a Windows binary that was
-  never executed there.
+- **Windows.** The zip builds in CI and was never executed on Windows. macOS is not built at all (the
+  runners are cancelled in the queue for this account).
 - **A history with real merge commits.** Every repository measured here is linear, so the merge count
   (`git rev-list --count --merges`) is exercised only against a value of 0 and the fixture tests.
 - **A history past 20,000 commits.** That is the largest measured.
