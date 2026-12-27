@@ -1,0 +1,4 @@
+There is no scripts/e2e.sh in this project on purpose: the analysis is a pure function of
+`git log`, and the checks that matter are the agreement with git, which the integration tests
+and the CI workflow assert directly against `git rev-list`, `git shortlog` and `git log --numstat`
+on a real repository. See docs/evidence/real-repos.txt.

@@ -200,3 +200,46 @@ fn a_directory_that_is_not_a_repository_is_rejected() {
     assert!(analyze(&Options::new(&dir)).is_err());
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn a_mailmap_merges_two_identities_into_one_author() {
+    let repo = scratch("mailmap");
+    std::fs::create_dir_all(&repo).unwrap();
+    git(&repo, &["init", "-q", "-b", "main"]);
+    // Two names for one person, as git records them before a .mailmap exists.
+    commit(&repo, "Khalil", "a.txt", "a\n", "one");
+    commit(&repo, "kahl-desifn", "a.txt", "a\nb\n", "two");
+    commit(&repo, "Khalil", "b.txt", "b\n", "three");
+    let before = analyze(&Options::new(&repo)).unwrap();
+    assert_eq!(before.authors.len(), 2, "two identities before the mailmap");
+
+    std::fs::write(
+        repo.join(".mailmap"),
+        "Khalil <kahl.desifn@gmail.com> <kahl-desifn@example.com>\n",
+    )
+    .unwrap();
+    git(&repo, &["add", "-A"]);
+    let after = analyze(&Options::new(&repo)).unwrap();
+    assert_eq!(
+        after.authors.len(),
+        1,
+        "one author after the mailmap: {:?}",
+        after.authors
+    );
+    assert_eq!(after.authors[0].commits, 3);
+    let _ = std::fs::remove_dir_all(repo);
+}
+
+#[test]
+fn top_zero_keeps_no_churn_rows() {
+    let repo = fixture("topzero");
+    let mut opts = Options::new(&repo);
+    opts.top = 0;
+    let report = analyze(&opts).unwrap();
+    assert!(report.churn.is_empty());
+    assert!(
+        report.files_touched >= 2,
+        "the file count is still reported"
+    );
+    let _ = std::fs::remove_dir_all(repo);
+}

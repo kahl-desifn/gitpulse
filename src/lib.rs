@@ -87,20 +87,18 @@ struct RawCommit {
 }
 
 /// Run `git log` and parse it.
-fn read_commits(opts: &Options, merges: bool) -> Result<Vec<RawCommit>> {
+fn read_commits(opts: &Options) -> Result<Vec<RawCommit>> {
     let mut cmd = Command::new("git");
     cmd.arg("-C")
         .arg(&opts.repo)
         .arg("log")
         .arg("--numstat")
+        .arg("--no-merges")
         .arg("--date=short");
-    if !merges {
-        cmd.arg("--no-merges");
-    }
     if let Some(since) = &opts.since {
         cmd.arg(format!("--since={since}"));
     }
-    cmd.arg("--pretty=format:%x01%an%x02%ad%x02%H");
+    cmd.arg("--pretty=format:%x01%aN%x02%ad%x02%H");
     let out = cmd.output().with_context(|| {
         format!(
             "running git log in {} (is git installed?)",
@@ -145,6 +143,30 @@ fn read_commits(opts: &Options, merges: bool) -> Result<Vec<RawCommit>> {
     Ok(commits)
 }
 
+/// Count the merge commits, which is cheaper than a second full `git log`.
+fn count_merges(opts: &Options) -> Result<usize> {
+    let mut cmd = Command::new("git");
+    cmd.arg("-C")
+        .arg(&opts.repo)
+        .arg("rev-list")
+        .arg("--count")
+        .arg("--merges")
+        .arg("HEAD");
+    if let Some(since) = &opts.since {
+        cmd.arg(format!("--since={since}"));
+    }
+    let out = cmd
+        .output()
+        .context("running git rev-list --count --merges")?;
+    if !out.status.success() {
+        return Ok(0);
+    }
+    Ok(String::from_utf8_lossy(&out.stdout)
+        .trim()
+        .parse()
+        .unwrap_or(0))
+}
+
 /// Analyse a repository.
 ///
 /// # Errors
@@ -152,10 +174,8 @@ fn read_commits(opts: &Options, merges: bool) -> Result<Vec<RawCommit>> {
 /// Returns an error when git is missing, the path is not a repository, or the
 /// history cannot be read.
 pub fn analyze(opts: &Options) -> Result<Report> {
-    let commits = read_commits(opts, false)?;
-    let merge_commits = read_commits(opts, true)?
-        .len()
-        .saturating_sub(commits.len());
+    let commits = read_commits(opts)?;
+    let merge_commits = count_merges(opts)?;
     if commits.is_empty() {
         bail!(
             "no commits found in {} for the requested range",

@@ -1,8 +1,8 @@
-real-repo run - 2026-12-26T09:53:53Z - 1 vCPU, Linux 7.3.4
-== gitpulse analyze ../portwarden --top 3
-# gitpulse: portwarden
+real-repo run - 2026-12-27T09:28:46Z - Linux 7.3.4
+== gitpulse analyze ../keeplocal --top 3   (with .mailmap)
+# gitpulse: keeplocal
 
-5 commits from 2026-12-24 to 2026-12-25, +2279 / -37 lines, 22 files touched, 0 merge commit(s).
+47 commits from 2026-12-10 to 2026-12-27, +5511 / -447 lines, 45 files touched, 0 merge commit(s).
 
 **Bus factor: 1.** 1 author(s) contributed.
 
@@ -10,82 +10,35 @@ real-repo run - 2026-12-26T09:53:53Z - 1 vCPU, Linux 7.3.4
 
 | author | commits | share | +lines | -lines |
 | --- | --- | --- | --- | --- |
-| Khalil | 5 | 100% | 2279 | 37 |
+| Khalil | 47 | 100% | 5511 | 447 |
 
 ## Churn hotspots
 
 | file | commits | +lines | -lines | authors | top author |
 | --- | --- | --- | --- | --- | --- |
-| Cargo.lock | 2 | 865 | 4 | 1 | Khalil (100%) |
-| README.md | 2 | 184 | 17 | 1 | Khalil (100%) |
-| src/tui.rs | 1 | 179 | 0 | 1 | Khalil (100%) |
+| Cargo.lock | 4 | 1935 | 72 | 1 | Khalil (100%) |
+| src/classify.rs | 3 | 554 | 16 | 1 | Khalil (100%) |
+| src/db.rs | 2 | 454 | 32 | 1 | Khalil (100%) |
 
 ## Knowledge silos
 
 | file | commits | only author |
 | --- | --- | --- |
-| Cargo.lock | 2 | Khalil |
-| README.md | 2 | Khalil |
+| Cargo.lock | 4 | Khalil |
+| src/classify.rs | 3 | Khalil |
+| src/db.rs | 2 | Khalil |
 
 ## Commits per month
 
-2026-12  ######################################## 5
-== git's own numbers for the same repo
-commits (no merges): 5
-authors:
-     5	Khalil
-lines changed by the top file:
-README.md +184 / -17
+2026-12  ######################################## 47
+== git's own numbers for keeplocal
+commits: 47
+    47	Khalil
 
-== gitpulse analyze ../docsearch-rs --top 3 --json (first 20 lines)
-{
-  "repo": "docsearch-rs",
-  "commits": 5,
-  "merge_commits": 0,
-  "authors": [
-    {
-      "name": "Khalil",
-      "commits": 5,
-      "added": 2286,
-      "deleted": 45,
-      "share": 1.0
-    }
-  ],
-  "bus_factor": 1,
-  "churn": [
-    {
-      "path": "Cargo.lock",
-      "commits": 1,
-      "added": 527,
-      "deleted": 0,
+== gitpulse analyze /tmp/bigrepo --top 3   (20,000 commits, 3 authors)
+# gitpulse: bigrepo
 
-== timing on this repo (5 commits, 22 files)
-median 4.8 ms over 10 runs (spawn included)
-== a larger history: the memory vault (/memory, read only)
-
-wall 2 ms
-Error: /memory is not a git repository
-
-== git's own numbers for /memory
-fatal: not a git repository (or any of the parent directories): .git
-commits (no merges): 
-authors:
-error: too many arguments given outside repository
-usage: git shortlog [<options>] [<revision-range>] [[--] <path>...]
-   or: git log --pretty=short | git shortlog [<options>]
-
-    -c, --committer       group by committer rather than author
-    -n, --numbered        sort output according to the number of commits per author
-    -s, --summary         suppress commit descriptions, only provides commit count
-    -e, --email           show the email address of each author
-    -w[<w>[,<i1>[,<i2>]]]
-                          linewrap output
-    --group <field>       group by field
-
-== a longer history: the state repo (keeplocal, one author, weeks of daily commits)
-# gitpulse: keeplocal
-
-45 commits from 2026-12-10 to 2026-12-26, +5508 / -446 lines, 44 files touched, 0 merge commit(s).
+20000 commits from 2023-11-14 to 2024-04-01, +20000 / -19800 lines, 200 files touched, 0 merge commit(s).
 
 **Bus factor: 1.** 3 author(s) contributed.
 
@@ -93,38 +46,14 @@ usage: git shortlog [<options>] [<revision-range>] [[--] <path>...]
 
 | author | commits | share | +lines | -lines |
 | --- | --- | --- | --- | --- |
-| kahl-desifn | 25 | 56% | 5445 | 392 |
-| Khalil | 19 | 42% | 61 | 52 |
-| Instinct Agent | 1 | 2% | 2 | 2 |
+| Ada | 12000 | 60% | 12000 | 11880 |
+| Grace | 6000 | 30% | 6000 | 5940 |
+| Linus | 2000 | 10% | 2000 | 1980 |
 
 ## Churn hotspots
 
-| file | commits | +lines | -lines | authors | top author |
-| --- | --- | --- | --- | --- | --- |
-| Cargo.lock | 4 | 1935 | 72 | 1 | kahl-desifn (100%) |
-| src/classify.rs | 3 | 554 | 16 | 1 | kahl-desifn (100%) |
-| src/db.rs | 2 | 454 | 32 | 1 | kahl-desifn (100%) |
-| src/main.rs | 3 | 254 | 49 | 1 | kahl-desifn (100%) |
-| README.md | 5 | 222 | 59 | 1 | kahl-desifn (100%) |
-
-## Knowledge silos
-
-| file | commits | only author |
-| --- | --- | --- |
-| Cargo.lock | 4 | kahl-desifn |
-| src/classify.rs | 3 | kahl-desifn |
-| src/db.rs | 2 | kahl-desifn |
-| src/main.rs | 3 | kahl-desifn |
-| README.md | 5 | kahl-desifn |
-
-## Commits per month
-
-2026-12  ######################################## 45
-== git's own numbers for keeplocal
-commits (no merges): 45
-    25	kahl-desifn
-    19	Khalil
-     1	Instinct Agent
-
-== a directory that is not a repository (/memory is mounted without .git here)
-Error: /memory is not a git repository
+== git's own numbers for the generated repository
+commits: 20000
+ 12000	Ada
+  6000	Grace
+  2000	Linus

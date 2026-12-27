@@ -109,17 +109,40 @@ Every number was checked against git on the same repository: commit counts again
 `git rev-list --count`, author counts and order against `git shortlog -sn`, per-file line counts
 against `git log --numstat -- <file>`. Raw output is in `docs/evidence/real-repos.txt`.
 
+## Benchmarks
+
+Wall clock around the whole process (spawn, `git log`, parse), median of 7 runs, on 1 vCPU / 1.9 GiB /
+Linux 7.3.4. Raw output: `docs/bench.txt`.
+
+| History | Median | Notes |
+| --- | --- | --- |
+| 20,000 commits, 200 files, 3 authors | 464 ms | 115 MiB peak RSS; the generated history was built with `git fast-import` |
+| 47 commits | 8 ms | the state repository |
+| 5 commits | 4 ms | portwarden |
+
+The 20,000-commit case was 817 ms before this phase. The merge count used to run a second full
+`git log`; it is now `git rev-list --count --merges`, which walks commits without reading any diffs.
+
+## Authors and .mailmap
+
+gitpulse reads the author through git's `.mailmap`-aware placeholder (`%aN`), so one person with
+several commit identities counts as one author as soon as a `.mailmap` exists in the repository. This
+project's own state repository had three names for one person (`kahl-desifn`, `Khalil`,
+`Instinct Agent`); with a two-line `.mailmap` added, the report went from 3 authors to 1, and
+`git shortlog -sn` agrees at 47 commits for that one author. No commit was rewritten.
+
+Without a `.mailmap`, every name git recorded is its own author, which is what git itself reports.
+
 ## Known limitations
 
-- **Author identity is the name git recorded.** On this project's own state repository, git reports
-  three names for one person (`kahl-desifn`, `Khalil`, `Instinct Agent`), and gitpulse reports three
-  authors. A `.mailmap` fixes it on the git side.
-- **Renames are not followed.** A renamed file starts a new churn row; `git log --follow` is not used
-  because it costs a run per file.
+- **Renames are not followed.**
+- **A renamed file starts a new churn row.** `git log --follow` is not used because it costs a run per
+  file.
 - **Binary files count zero lines** but still count as a commit that touched the file.
 - **Merge commits are counted separately** and their diffs are excluded, so a merge-heavy history
   under-counts churn.
-- **The whole history is held in memory.** A repository with millions of commits was not measured.
+- **The whole history is held in memory.** 20,000 commits cost 115 MiB; a repository with millions of
+  commits was not measured.
 - **No per-directory or per-language breakdown.** The unit is the file.
 - **UNVERIFIED:** the Windows build compiles in CI and has never been run on Windows by this project.
 

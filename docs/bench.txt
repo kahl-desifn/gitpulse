@@ -1,0 +1,17 @@
+gitpulse bench - 2026-12-27T09:28:42Z
+machine: 1 vCPU, 1.9 GiB RAM, 7.3.4
+method: wall clock around the whole process (spawn + git log + parse), median of 7 runs
+
+== 20,000 commits, 200 files, 3 authors (generated with git fast-import)
+median 464 ms
+
+== 47 commits (the state repository)
+median 8 ms
+
+== 5 commits (portwarden)
+median 4 ms
+
+peak RSS across the runs above: 115 MiB (the 20,000-commit history dominates)
+
+before this phase: 817 ms on the 20,000-commit repository, because the merge count ran a
+second full git log; now it is git rev-list --count --merges, which walks commits only.
